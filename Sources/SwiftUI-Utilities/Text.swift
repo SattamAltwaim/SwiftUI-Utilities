@@ -91,3 +91,25 @@ func fontSize(_ style: Font.TextStyle) -> CGFloat {
     // Return the successfully retrieved font size.
     return size
 }
+
+// MARK: - Date Formatting Utility
+/// Formats a `Date` instance into a string based on a given format.
+///
+/// This function utilizes a `DateFormatter` to convert a `Date` object
+/// into a string representation using the specified format string.
+///
+/// - Parameter format: A string representing the desired date format (e.g., `"yyyy-MM-dd"`).
+/// - Returns: A formatted string representation of the date.
+///
+/// - Example:
+///   ```swift
+///   let date = Date()
+///   let formatted = date.format("yyyy-MM-dd") // Returns "2025-02-01" (example)
+///   ```
+extension Date {
+    func format(_ format: String) -> String {
+        let formatter = DateFormatter()
+        formatter.dateFormat = format
+        return formatter.string(from: self)
+    }
+}

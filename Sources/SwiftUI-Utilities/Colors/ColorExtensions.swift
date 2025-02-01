@@ -182,37 +182,36 @@ extension Color {
 
 // MARK: - Dark and Light Mode Color Variants
 
-@available(iOS 13.0, *)
+@available(iOS 14.0, *)
 extension Color {
-    /// Creates a dark-mode variant of the given `UIColor`.
+
+    /// A computed property that returns the dark-mode variant of the `Color`.
     ///
-    /// This method resolves the provided `UIColor` against the dark appearance and returns its equivalent `Color`.
+    /// This resolves the equivalent `UIColor` against a dark appearance and returns its equivalent `Color`.
     ///
     /// ### Example Usage:
     /// ```swift
-    /// let darkRed = Color.darkVariant(of: .red)
-    /// print(darkRed)
+    /// let darkRed = Color.red.darkAppearance
     /// ```
     ///
-    /// - Parameter color: The `UIColor` to resolve in dark mode.
     /// - Returns: A `Color` adapted for dark mode.
-    static func darkVariant(of color: UIColor) -> Color {
-        let darkColor = color.resolvedColor(with: UITraitCollection(userInterfaceStyle: .dark))
+    var darkAppearance: Color {
+        let darkColor = UIColor(self).resolvedColor(with: UITraitCollection(userInterfaceStyle: .dark))
         return Color(darkColor)
     }
-    
-    /// Creates a light-mode variant of the given `UIColor`.
+
+    /// A computed property that returns the light-mode variant of the `Color`.
+    ///
+    /// This resolves the equivalent `UIColor` against a light appearance and returns its equivalent `Color`.
     ///
     /// ### Example Usage:
     /// ```swift
-    /// let lightRed = Color.lightVariant(of: .red)
-    /// print(lightRed)
+    /// let lightRed = Color.red.lightAppearance
     /// ```
     ///
-    /// - Parameter color: The `UIColor` to resolve in light mode.
     /// - Returns: A `Color` adapted for light mode.
-    static func lightVariant(of color: UIColor) -> Color {
-        let lightColor = color.resolvedColor(with: UITraitCollection(userInterfaceStyle: .light))
+    var lightAppearance: Color {
+        let lightColor = UIColor(self).resolvedColor(with: UITraitCollection(userInterfaceStyle: .light))
         return Color(lightColor)
     }
 }
