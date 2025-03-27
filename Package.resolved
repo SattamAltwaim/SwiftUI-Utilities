@@ -1,0 +1,15 @@
+{
+  "originHash" : "6aaa1726c6f7cc6122cf274461dde59ad6a0d45a1e6d84fbe63b0e2dbcfc4487",
+  "pins" : [
+    {
+      "identity" : "fileimporters",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/SattamAltwaim/FileImporters.git",
+      "state" : {
+        "branch" : "main",
+        "revision" : "55384b969c09b65754e471e947bc80bad2fb5cd2"
+      }
+    }
+  ],
+  "version" : 3
+}

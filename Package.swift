@@ -7,15 +7,17 @@ let package = Package(
     name: "SwiftUI-Utilities",
     products: [
         // Products define the executables and libraries a package produces, making them visible to other packages.
-        .library(
-            name: "SwiftUI-Utilities",
-            targets: ["SwiftUI-Utilities"]),
+        .library(name: "SwiftUI-Utilities", targets: ["SwiftUI-Utilities"]),
+    ],
+    dependencies: [
+        .package(url: "https://github.com/SattamAltwaim/FileImporters.git", branch: "main")
     ],
     targets: [
         // Targets are the basic building blocks of a package, defining a module or a test suite.
         // Targets can depend on other targets in this package and products from dependencies.
         .target(
-            name: "SwiftUI-Utilities"),
-
+            name: "SwiftUI-Utilities",
+            dependencies: [.product(name: "FileImporters", package: "FileImporters")]
+        ),
     ]
 )
