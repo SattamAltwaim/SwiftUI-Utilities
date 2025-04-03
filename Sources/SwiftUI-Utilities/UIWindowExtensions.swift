@@ -10,7 +10,7 @@ import SwiftUI
 // MARK: - UIApplication Key Window Extension
 
 @available(iOS 15.0, *)
-extension UIApplication {
+public extension UIApplication {
     /// Retrieves the currently active key window in the application.
     ///
     /// This property scans all connected scenes in the application and finds the one
@@ -62,7 +62,7 @@ private struct SafeAreaInsetsKey: EnvironmentKey {
 // MARK: - Environment Values Extension
 
 @available(iOS 15.0, *)
-extension EnvironmentValues {
+public extension EnvironmentValues {
     /// Provides the safe area insets of the current key window as an environment value.
     ///
     /// This property uses the `SafeAreaInsetsKey` to fetch the appropriate insets. It attempts
@@ -108,7 +108,7 @@ private extension UIEdgeInsets {
 // MARK: - UIWindow Extensions
 
 @available(iOS 13.0, *)
-extension UIWindow {
+public extension UIWindow {
     /// Retrieves the current key window in the application.
     ///
     /// This property iterates over all connected scenes in the application, specifically looking
@@ -130,7 +130,7 @@ extension UIWindow {
 // MARK: - UIScreen Extensions
 
 @available(iOS 13.0, *)
-extension UIScreen {
+public extension UIScreen {
     /// Retrieves the current screen associated with the key window.
     ///
     /// This property fetches the `UIScreen` instance that corresponds to the

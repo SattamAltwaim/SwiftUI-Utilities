@@ -11,7 +11,7 @@ import SwiftUI
 // MARK: - Public Extension for Large Screen Adaptation
 
 @available(iOS 17.0, *)
-extension View {
+public extension View {
     /// Adjusts the maximum width of a view for large screens.
     ///
     /// This modifier limits the width of the view on large screens (e.g., iPads or Macs) while

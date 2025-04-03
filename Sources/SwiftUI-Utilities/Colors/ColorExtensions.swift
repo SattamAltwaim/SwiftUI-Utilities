@@ -98,7 +98,7 @@ extension Color: Codable {
 // MARK: - Hexadecimal Conversion
 
 @available(iOS 13.0, *)
-extension Color {
+public extension Color {
     /// Initializes a `Color` from a hexadecimal string.
     ///
     /// This initializer supports both 6-digit and 8-digit hexadecimal formats.
@@ -146,7 +146,7 @@ extension Color {
 }
 
 @available(iOS 14.0, *)
-extension Color {
+public extension Color {
     /// Converts a `Color` to its hexadecimal representation.
     ///
     /// If the color includes alpha, the result will be an 8-digit hexadecimal string; otherwise, it will be 6 digits.
@@ -183,7 +183,7 @@ extension Color {
 // MARK: - Dark and Light Mode Color Variants
 
 @available(iOS 14.0, *)
-extension Color {
+public extension Color {
 
     /// A computed property that returns the dark-mode variant of the `Color`.
     ///

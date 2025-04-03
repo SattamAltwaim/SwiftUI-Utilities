@@ -12,7 +12,7 @@ import SwiftUI
 // They allow applying transformations based on conditions or optional values.
 
 @available(iOS 13.0, *)
-extension View {
+public extension View {
     
     // MARK: - Simple Conditional Modifier
     /// Applies a transformation to a view only if the given condition is true.

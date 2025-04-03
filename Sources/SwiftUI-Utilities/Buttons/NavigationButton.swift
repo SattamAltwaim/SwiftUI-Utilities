@@ -28,7 +28,7 @@ import SwiftUI
 /// let closeSymbol = NavigationButton.close.symbol // Returns "xmark"
 /// ```
 @available(iOS 13.0, *)
-enum NavigationButton {
+public enum NavigationButton {
     case close  // Represents a "close" or "dismiss" action.
     case next   // Represents a "next" or forward navigation action.
     case back   // Represents a "back" or reverse navigation action.
@@ -52,7 +52,7 @@ enum NavigationButton {
     ///   - Represents an upward expansion, often used for revealing hidden content.
     ///
     /// These symbols were chosen for their clarity and alignment with Apple's Human Interface Guidelines.
-    var symbol: String {
+    public var symbol: String {
         switch self {
         case .close:
             return "xmark"

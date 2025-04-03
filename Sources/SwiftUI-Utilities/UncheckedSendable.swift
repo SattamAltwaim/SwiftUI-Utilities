@@ -25,7 +25,7 @@
 ///   - If `T` contains mutable state, it can lead to race conditions when accessed across multiple concurrency domains.
 ///   - Use with caution when working with actor-isolated properties or global shared state.
 ///
-struct UncheckedSendable<T>: @unchecked Sendable {
+public struct UncheckedSendable<T>: @unchecked Sendable {
     /// The wrapped value of type `T`. This is now treated as `Sendable`, but the compiler does not enforce its safety.
-    var value: T
+    public var value: T
 }

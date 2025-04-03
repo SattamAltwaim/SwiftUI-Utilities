@@ -14,9 +14,10 @@ import SwiftUI
 /// This class provides methods to generate haptic feedback using the built-in
 /// `UINotificationFeedbackGenerator` and `UIImpactFeedbackGenerator`. It uses
 /// a singleton pattern to ensure consistent access throughout the app.
-class Haptic {
+public class Haptic {
     /// Singleton instance of the `Haptic` class.
-    @MainActor static let instance = Haptic()
+    @MainActor
+    public static let instance = Haptic()
     
     /// Triggers a notification-style haptic feedback.
     ///
@@ -26,7 +27,8 @@ class Haptic {
     ///   ```swift
     ///   Haptic.instance.notification(type: .success)
     ///   ```
-    @MainActor func notification(type: UINotificationFeedbackGenerator.FeedbackType) {
+    @MainActor
+    public func notification(type: UINotificationFeedbackGenerator.FeedbackType) {
         // Create a notification feedback generator.
         let generator = UINotificationFeedbackGenerator()
         // Trigger the feedback based on the provided type.
@@ -41,7 +43,8 @@ class Haptic {
     ///   ```swift
     ///   Haptic.instance.impact(style: .light)
     ///   ```
-    @MainActor func impact(style: UIImpactFeedbackGenerator.FeedbackStyle) {
+    @MainActor
+    public func impact(style: UIImpactFeedbackGenerator.FeedbackStyle) {
         // Create an impact feedback generator with the specified style.
         let generator = UIImpactFeedbackGenerator(style: style)
         // Trigger the feedback.

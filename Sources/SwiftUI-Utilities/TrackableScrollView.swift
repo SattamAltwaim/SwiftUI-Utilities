@@ -35,7 +35,7 @@ import SwiftUI
 /// }
 /// ```
 @available(iOS 17.0, *)
-struct TrackableScrollView<Content>: View where Content: View {
+public struct TrackableScrollView<Content>: View where Content: View {
     
     // MARK: - Properties
     
