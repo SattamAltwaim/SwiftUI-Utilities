@@ -24,7 +24,7 @@ import SwiftUI
 ///    - Each style adapts to its availability (`enabled` or `disabled`) by switching between predefined and fallback colors.
 ///    - Ensures disabled buttons look distinct without being completely invisible.
 @available(iOS 15.0, *)
-enum ButtonType {
+public enum ButtonType {
     case primary          // For primary call-to-action buttons with a prominent look.
     case secondary        // For less prominent actions, often secondary or alternative choices.
     case material         // For buttons using the `Material` background style.
@@ -106,7 +106,7 @@ enum ButtonType {
     ///
     /// - Parameter isAvailable: Indicates whether the button is enabled or disabled.
     /// - Returns: An adaptive `AnyShapeStyle` for the button's foreground.
-    func foreground(_ isAvailable: Bool) -> AnyShapeStyle {
+    public func foreground(_ isAvailable: Bool) -> AnyShapeStyle {
         return isAvailable ? foregroundStyle : AnyShapeStyle(Color.secondary)
     }
     
@@ -122,7 +122,7 @@ enum ButtonType {
     ///
     /// - Parameter isAvailable: Indicates whether the button is enabled or disabled.
     /// - Returns: An adaptive `AnyShapeStyle` for the button's background.
-    func background(_ isAvailable: Bool) -> AnyShapeStyle {
+    public func background(_ isAvailable: Bool) -> AnyShapeStyle {
         return isAvailable ? backgroundStyle : AnyShapeStyle(Color.secondaryBackground)
     }
 }

@@ -24,7 +24,7 @@ import SwiftUI
 ///   flagEmoji(for: nil)  // Returns ""
 ///   flagEmoji(for: "XYZ") // Returns ""
 ///   ```
-func flagEmoji(for countryCode: String?) -> String {
+public func flagEmoji(for countryCode: String?) -> String {
     // Ensure the input is non-nil, exactly two characters long, and uppercase.
     guard let countryCode = countryCode, countryCode.count == 2 else {
         return "" // Return an empty string for invalid input.
@@ -64,7 +64,7 @@ func flagEmoji(for countryCode: String?) -> String {
 ///   fontSize(.caption2)   // Returns 11
 ///   ```
 @available(iOS 14.0, *)
-func fontSize(_ style: Font.TextStyle) -> CGFloat {
+public func fontSize(_ style: Font.TextStyle) -> CGFloat {
     // Dictionary mapping `Font.TextStyle` values to their corresponding font sizes.
     let table: [Font.TextStyle: CGFloat] = [
         .largeTitle : 34, // Large, bold title for prominent headers.
@@ -106,7 +106,7 @@ func fontSize(_ style: Font.TextStyle) -> CGFloat {
 ///   let date = Date()
 ///   let formatted = date.format("yyyy-MM-dd") // Returns "2025-02-01" (example)
 ///   ```
-extension Date {
+public extension Date {
     func format(_ format: String) -> String {
         let formatter = DateFormatter()
         formatter.dateFormat = format

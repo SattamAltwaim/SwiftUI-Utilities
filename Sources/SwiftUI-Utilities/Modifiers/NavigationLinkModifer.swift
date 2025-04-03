@@ -14,7 +14,7 @@ import SwiftUI
 /// - `zoom(id:)`: Creates a zoom transition for a hero-like animation.
 ///    - Requires an `id` of a type conforming to `Hashable` to match the source and destination views.
 /// - `automatic`: Uses the default navigation style provided by SwiftUI.
-enum NavigationStyle {
+public enum NavigationStyle {
     case zoom(id: any Hashable)
     case automatic
 }
@@ -22,7 +22,7 @@ enum NavigationStyle {
 // MARK: - Public Extension for Navigation Link Simplification
 
 @available(iOS 18.0, *)
-extension View {
+public extension View {
     /// Adds a navigation link to the view with customizable navigation styles.
     ///
     /// This modifier simplifies the use of `NavigationLink` while enabling support for new navigation styles,

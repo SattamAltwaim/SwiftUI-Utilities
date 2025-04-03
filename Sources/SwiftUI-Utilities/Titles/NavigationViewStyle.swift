@@ -21,7 +21,7 @@ import SwiftUI
 /// print(style.alignment) // Returns .center
 /// ```
 @available(iOS 17.0, *)
-enum NavigationViewStyle {
+public enum NavigationViewStyle {
     // MARK: - Cases
     
     /// A vertical layout style with an optional symbol.
@@ -39,7 +39,7 @@ enum NavigationViewStyle {
     /// - Returns:
     ///   - `.center` for `vertical` style.
     ///   - `.leading` for `horizontal` style.
-    var alignment: Alignment {
+    public var alignment: Alignment {
         switch self {
         case .vertical(_):
             return .center
@@ -54,7 +54,7 @@ enum NavigationViewStyle {
     /// - Returns:
     ///   - `.center` for `vertical` style.
     ///   - `.leading` for `horizontal` style.
-    var horizontalAlignment: HorizontalAlignment {
+    public var horizontalAlignment: HorizontalAlignment {
         switch self {
         case .vertical(_):
             return .center
@@ -69,7 +69,7 @@ enum NavigationViewStyle {
     /// - Returns:
     ///   - `.center` for `vertical` style.
     ///   - `.leading` for `horizontal` style.
-    var textAlignment: TextAlignment {
+    public var textAlignment: TextAlignment {
         switch self {
         case .vertical(_):
             return .center

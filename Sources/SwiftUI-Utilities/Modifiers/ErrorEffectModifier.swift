@@ -11,7 +11,7 @@ import SwiftUI
 // MARK: - Public Extension for Error Effect
 
 @available(iOS 17.0, *)
-extension View {
+public extension View {
     /// Adds an "error effect" animation to the view.
     ///
     /// This modifier triggers a shaking effect (horizontal offset animation) when the provided binding becomes `true`.

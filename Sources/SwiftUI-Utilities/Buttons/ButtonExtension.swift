@@ -33,7 +33,7 @@ import SwiftUI
 /// ```
 /// This example demonstrates how any `View` can be turned into a button with a scaling effect.
 @available(iOS 17.0, *)
-extension View {
+public extension View {
     /// Adds a custom button style to any `View` with a scaling effect.
     ///
     /// - Parameters:

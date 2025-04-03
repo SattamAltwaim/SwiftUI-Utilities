@@ -14,7 +14,7 @@ import SwiftUI
 /// custom fonts, and flexible alignment. The `SectionTitle` struct simplifies the
 /// process of creating headers, ensuring a unified style across your app.
 @available(iOS 14.0, *)
-struct SectionTitle: View {
+public struct SectionTitle: View {
     // MARK: - Properties
 
     /// The localized string key representing the section's title.
@@ -39,7 +39,7 @@ struct SectionTitle: View {
     ///   - symbol: An optional SF Symbol name to display next to the title (default: `nil`).
     ///   - font: The font style for the title text (default: `.title2.weight(.bold)`).
     ///   - alignment: The alignment of the title and icon (default: `.leading`).
-    init(
+    public init(
         title: LocalizedStringKey,
         symbol: String? = nil,
         font: Font = .title2.weight(.bold),
@@ -59,7 +59,7 @@ struct SectionTitle: View {
     /// - A `Text` view for the title.
     /// - Horizontal stacking of the icon and title.
     /// - Full width with customizable alignment.
-    var body: some View {
+    public var body: some View {
         HStack {
             // Conditionally display the symbol if it's provided.
             if let symbol {

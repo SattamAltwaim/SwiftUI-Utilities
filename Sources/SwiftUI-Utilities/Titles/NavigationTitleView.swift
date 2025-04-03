@@ -25,7 +25,7 @@ import SwiftUI
 /// )
 /// ```
 @available(iOS 17.0, *)
-struct NavigationTitleView: View {
+public struct NavigationTitleView: View {
     // MARK: - Properties
     
     /// The style for the navigation view (vertical or horizontal).
@@ -51,7 +51,7 @@ struct NavigationTitleView: View {
     ///   - subtitle: An optional subtitle displayed below the main title (default is `nil`).
     ///   - primaryColor: The primary color used for the main title text (default is `.primary`).
     ///   - secondaryColor: The secondary color used for the subtitle text (default is `.secondary`).
-    init(
+    public init(
         _ style: NavigationViewStyle = .horizontal,
         title: LocalizedStringKey,
         subtitle: LocalizedStringKey? = nil,
@@ -74,7 +74,7 @@ struct NavigationTitleView: View {
     /// - An optional subtitle text.
     ///
     /// Alignment and styling are determined dynamically based on the selected `NavigationViewStyle`.
-    var body: some View {
+    public var body: some View {
         VStack(alignment: style.horizontalAlignment) {
             // Conditionally display the symbol for vertical style if provided.
             if case .vertical(symbol: let symbol) = style, let symbol {

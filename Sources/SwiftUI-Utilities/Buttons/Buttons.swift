@@ -39,7 +39,7 @@ import SwiftUI
 ///         print("Next button tapped!")
 ///     }
 /// ```
-struct RoundedButton: View {
+public struct RoundedButton: View {
     // MARK: - Properties
 
     /// Determines the button's style (e.g., primary, secondary, material).
@@ -69,7 +69,7 @@ struct RoundedButton: View {
 
     // MARK: - Initializer
     /// Initializes the `RoundedButton` with customizable parameters.
-    init(
+    public init(
         _ type: ButtonType,
         title: LocalizedStringKey,
         symbol: String? = nil, // Optional SF Symbol for visual clarity.
@@ -93,7 +93,7 @@ struct RoundedButton: View {
     /// Creates the visual layout of the button.
     ///
     /// The layout is flexible, responsive, and visually aligned with the rest of the UI.
-    var body: some View {
+    public var body: some View {
         HStack(spacing: 5) { // Horizontal stack for symbol and text.
             if !isLoading { // If not loading, display the button content.
                 if let symbol { // If an SF Symbol is provided:
@@ -157,7 +157,7 @@ struct RoundedButton: View {
 ///         print("Delete button tapped!")
 ///     }
 /// ```
-struct CapsuleButton: View {
+public struct CapsuleButton: View {
     // MARK: - Properties
 
     /// Determines the button's style (e.g., primary, secondary, material).
@@ -183,7 +183,7 @@ struct CapsuleButton: View {
 
     // MARK: - Initializer
     /// Initializes the `CapsuleButton` with customizable parameters.
-    init(
+    public init(
         _ type: ButtonType,
         title: LocalizedStringKey,
         symbol: String? = nil, // Optional SF Symbol for visual clarity.
@@ -205,7 +205,7 @@ struct CapsuleButton: View {
     /// Creates the visual layout of the capsule button.
     ///
     /// The design is compact, responsive, and visually subtle, making it ideal for inline or secondary actions.
-    var body: some View {
+    public var body: some View {
         HStack(spacing: 5) { // Horizontal layout for symbol and text.
             if !isLoading { // If not loading, display the button content.
                 if let symbol { // If an SF Symbol is provided:
@@ -267,7 +267,7 @@ struct CapsuleButton: View {
 ///         print("More button tapped!")
 ///     }
 /// ```
-struct CircularButton: View {
+public struct CircularButton: View {
     // MARK: - Properties
 
     /// Determines the button's style (e.g., primary, secondary, material).
@@ -287,7 +287,7 @@ struct CircularButton: View {
 
     // MARK: - Initializer
     /// Initializes the `CircularButton` with customizable parameters.
-    init(
+    public init(
         _ type: ButtonType = .secondary,
         symbol: String, // SF Symbol for the button's icon.
         isAvailable: Bool = true, // Defaults to enabled for typical use.
@@ -305,7 +305,7 @@ struct CircularButton: View {
     /// Creates the visual layout of the circular button.
     ///
     /// The design is compact and minimal, focusing on the icon's visibility.
-    var body: some View {
+    public var body: some View {
         ZStack { // Overlapping layers for the background and symbol.
             Circle()
                 .foregroundStyle(type.background(isAvailable))

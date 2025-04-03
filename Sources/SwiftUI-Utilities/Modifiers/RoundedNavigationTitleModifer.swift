@@ -10,7 +10,7 @@ import SwiftUI
 // MARK: - Public Extension for Rounded Navigation Title
 
 @available(iOS 13.0, *)
-extension View {
+public extension View {
     /// Applies a rounded font style to the navigation bar's large title.
     ///
     /// This modifier changes the appearance of the navigation bar's large title

@@ -9,7 +9,7 @@ import SwiftUI
 
 // MARK: - Public Extension for Reading Frame
 @available(iOS 17.0, *)
-extension View {
+public extension View {
     /// A modifier to read the global frame (`CGRect`) of a view and receive it via a closure.
     ///
     /// - Parameter onFrameChange: An escaping closure that passes the `CGRect` of the view
