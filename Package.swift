@@ -19,6 +19,6 @@ let package = Package(
         .target(
             name: "SwiftUI-Utilities",
             dependencies: [.product(name: "FileImporters", package: "FileImporters")]
-        ),
+        )
     ]
 )
