@@ -68,6 +68,19 @@ public struct CircularProgressView: View {
     /// Default size of 44 follows Apple's recommended touch target size.
     var frame: CGFloat = 44
     
+    // MARK: - Initializer
+    /// Initializes a new `CircularProgressView` instance.
+    /// - Parameters:
+    ///   - part: The current progress value.
+    ///   - whole: The total value representing 100% completion.
+    ///   - symbol: An optional SF Symbol to display in the center of the progress circle (default is `nil`).
+    ///   - frame: The diameter of the circular progress indicator (default is `44`).
+    public init(part: Double, whole: Double, symbol: String? = nil, frame: CGFloat = 44) {
+        self.part = part
+        self.whole = whole
+        self.symbol = symbol
+        self.frame = frame
+    }
     // MARK: - Body
     /// Creates the visual layout of the circular progress indicator.
     ///

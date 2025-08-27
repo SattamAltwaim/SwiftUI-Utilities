@@ -63,6 +63,18 @@ public struct StepsIndicatorView: View {
     /// Should be between 1 and totalSteps inclusive.
     var currentStep: Int
     
+    // MARK: - Initializer
+    /// Initializes a new `StepsIndicatorView` instance.
+    /// - Parameters:
+    ///   - totalSteps: The total number of steps in the process.
+    ///   - currentStep: The current step in the process (1-indexed)
+    public init(totalSteps: Int, currentStep: Int) {
+        self.totalSteps = totalSteps
+        self.currentStep = currentStep
+        self.animate = animate
+        self.width = width
+    }
+    
     /// Controls the animation state for the current step's progress fill.
     /// Toggles between false and true to trigger the sliding animation.
     @State private var animate = false
