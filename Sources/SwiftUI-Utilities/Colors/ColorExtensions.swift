@@ -9,17 +9,17 @@ import SwiftUI
 
 @available(iOS 13.0, *)
 public extension Color {
-    var invertedPrimary: Color {
-        return .invertedPrimary
+    static var invertedPrimary: Color {
+        return .inverted
     }
-    var primaryBackground: Color {
-        return .primaryBackground
+    static var primaryBackground: Color {
+        return .background1
     }
-    var secondaryBackground: Color {
-        return .secondaryBackground
+    static var secondaryBackground: Color {
+        return .background2
     }
-    var tertiaryBackground: Color {
-        return .tertiaryBackground
+    static var tertiaryBackground: Color {
+        return .background3
     }
 }
 
