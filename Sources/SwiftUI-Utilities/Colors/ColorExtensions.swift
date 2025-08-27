@@ -7,6 +7,22 @@
 
 import SwiftUI
 
+@available(iOS 13.0, *)
+public extension Color {
+    var invertedPrimary: Color {
+        return .invertedPrimary
+    }
+    var primaryBackground: Color {
+        return .primaryBackground
+    }
+    var secondaryBackground: Color {
+        return .secondaryBackground
+    }
+    var tertiaryBackground: Color {
+        return .tertiaryBackground
+    }
+}
+
 // MARK: - Color Components Extraction
 
 @available(iOS 14.0, *)
