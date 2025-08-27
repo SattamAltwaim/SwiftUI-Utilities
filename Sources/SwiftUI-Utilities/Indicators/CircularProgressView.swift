@@ -50,7 +50,8 @@ import SwiftUI
 /// // Download progress
 /// CircularProgressView(part: downloadedBytes, whole: totalBytes, symbol: "arrow.down.circle")
 /// ```
-struct CircularProgressView: View {
+@available(iOS 13.0, *)
+public struct CircularProgressView: View {
     // MARK: - Properties
     
     /// The current progress value (numerator of the progress fraction).
@@ -72,7 +73,7 @@ struct CircularProgressView: View {
     ///
     /// The view uses a ZStack to layer the background circle, progress arc, and optional center icon.
     /// All elements scale proportionally based on the frame size.
-    var body: some View {
+    public var body: some View {
         // Calculate progress as a value between 0 and 1, then invert for trim operation
         let progress = 1 - (part / whole)
         

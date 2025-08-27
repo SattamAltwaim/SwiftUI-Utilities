@@ -51,7 +51,8 @@ import SwiftUI
 /// // Form progress
 /// StepsIndicatorView(totalSteps: formPages.count, currentStep: currentFormPage)
 /// ```
-struct StepsIndicatorView: View {
+@available(iOS 13.0, *)
+public struct StepsIndicatorView: View {
     // MARK: - Properties
     
     /// The total number of steps in the process.
@@ -75,7 +76,7 @@ struct StepsIndicatorView: View {
     ///
     /// Uses an HStack to arrange capsule indicators horizontally, with different
     /// styling based on each step's completion state.
-    var body: some View {
+    public var body: some View {
         HStack { // Horizontal arrangement of step indicators
             ForEach(0..<totalSteps, id: \.self) { step in
                 if step < (currentStep - 1) {
