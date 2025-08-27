@@ -84,7 +84,7 @@ public enum ButtonType {
         case .primary:
             return AnyShapeStyle(TintShapeStyle())
         case .secondary:
-            return AnyShapeStyle(.secondaryBackground)
+            return AnyShapeStyle(Color.secondaryBackground)
         case .material:
             return AnyShapeStyle(.ultraThinMaterial)
         case .clear:

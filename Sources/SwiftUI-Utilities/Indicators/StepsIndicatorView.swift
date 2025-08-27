@@ -99,7 +99,7 @@ public struct StepsIndicatorView: View {
                 } else if step == (currentStep - 1) {
                     // Current step: animated progress with sliding fill
                     Capsule()
-                        .foregroundStyle(.secondaryBackground)
+                        .foregroundStyle(Color.secondaryBackground)
                         // Background capsule uses secondary color for subtle appearance
                         .readFrame(updateWidth)
                         // Reads the frame to get exact width for animation
@@ -119,7 +119,7 @@ public struct StepsIndicatorView: View {
                 } else {
                     // Future steps: unfilled background only
                     Capsule()
-                        .foregroundStyle(.secondaryBackground)
+                        .foregroundStyle(Color.secondaryBackground)
                         // Uses secondary background to indicate incomplete state
                 }
             }
