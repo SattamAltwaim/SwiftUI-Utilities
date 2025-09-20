@@ -5,15 +5,59 @@
 //  Created by Sattam Altwaim on 13/06/2024.
 //
 
+#if canImport(UIKit)
+import UIKit
+#endif
 import Foundation
 import SwiftUI
+
+// MARK: - Cross-platform Haptic Feedback Types
+
+/// Cross-platform haptic feedback types for notification feedback
+public enum HapticNotificationType {
+    case success
+    case warning
+    case error
+    
+    #if canImport(UIKit)
+    var uiKitType: UINotificationFeedbackGenerator.FeedbackType {
+        switch self {
+        case .success: return .success
+        case .warning: return .warning
+        case .error: return .error
+        }
+    }
+    #endif
+}
+
+/// Cross-platform haptic feedback types for impact feedback
+public enum HapticImpactStyle {
+    case light
+    case medium
+    case heavy
+    case soft
+    case rigid
+    
+    #if canImport(UIKit)
+    var uiKitStyle: UIImpactFeedbackGenerator.FeedbackStyle {
+        switch self {
+        case .light: return .light
+        case .medium: return .medium
+        case .heavy: return .heavy
+        case .soft: return .soft
+        case .rigid: return .rigid
+        }
+    }
+    #endif
+}
 
 // MARK: - Haptic Feedback Utility Class
 /// A utility class for triggering haptic feedback on supported devices.
 ///
-/// This class provides methods to generate haptic feedback using the built-in
-/// `UINotificationFeedbackGenerator` and `UIImpactFeedbackGenerator`. It uses
-/// a singleton pattern to ensure consistent access throughout the app.
+/// This class provides methods to generate haptic feedback using platform-specific
+/// haptic generators. On iOS, it uses UIKit's feedback generators. On macOS,
+/// the methods are no-ops since haptic feedback is not available.
+/// It uses a singleton pattern to ensure consistent access throughout the app.
 public class Haptic {
     /// Singleton instance of the `Haptic` class.
     @MainActor
@@ -28,11 +72,14 @@ public class Haptic {
     ///   Haptic.instance.notification(type: .success)
     ///   ```
     @MainActor
-    public func notification(type: UINotificationFeedbackGenerator.FeedbackType) {
+    public func notification(type: HapticNotificationType) {
+        #if canImport(UIKit)
         // Create a notification feedback generator.
         let generator = UINotificationFeedbackGenerator()
         // Trigger the feedback based on the provided type.
-        generator.notificationOccurred(type)
+        generator.notificationOccurred(type.uiKitType)
+        #endif
+        // On macOS, haptic feedback is not available, so this is a no-op
     }
     
     /// Triggers an impact-style haptic feedback.
@@ -44,10 +91,13 @@ public class Haptic {
     ///   Haptic.instance.impact(style: .light)
     ///   ```
     @MainActor
-    public func impact(style: UIImpactFeedbackGenerator.FeedbackStyle) {
+    public func impact(style: HapticImpactStyle) {
+        #if canImport(UIKit)
         // Create an impact feedback generator with the specified style.
-        let generator = UIImpactFeedbackGenerator(style: style)
+        let generator = UIImpactFeedbackGenerator(style: style.uiKitStyle)
         // Trigger the feedback.
         generator.impactOccurred()
+        #endif
+        // On macOS, haptic feedback is not available, so this is a no-op
     }
 }

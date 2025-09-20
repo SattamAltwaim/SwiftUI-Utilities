@@ -12,13 +12,13 @@ import SwiftUI
 ///
 /// This style allows you to apply a scaling animation to any button and optionally trigger
 /// haptic feedback for a more tactile user experience.
-@available(iOS 17.0, *)
+@available(iOS 17.0, macOS 14.0, *)
 public struct ScaleButtonStyle: ButtonStyle {
     /// The scale factor applied to the button when pressed.
     public var scale: CGFloat
 
     /// The haptic feedback style to use when the button is pressed.
-    public var hapticImpactStyle: UIImpactFeedbackGenerator.FeedbackStyle
+    public var hapticImpactStyle: HapticImpactStyle
 
     /// Tracks whether the button is currently pressed.
     @State private var isPressed: Bool
@@ -28,7 +28,7 @@ public struct ScaleButtonStyle: ButtonStyle {
     /// - Parameters:
     ///   - scale: The scaling factor applied when the button is pressed. Default is `0.75`.
     ///   - hapticImpact: The haptic feedback style triggered on press. Default is `.soft`.
-    public init(scale: CGFloat = 0.75, hapticImpact: UIImpactFeedbackGenerator.FeedbackStyle = .soft) {
+    public init(scale: CGFloat = 0.75, hapticImpact: HapticImpactStyle = .soft) {
         self.scale = scale
         self.hapticImpactStyle = hapticImpact
         self.isPressed = false

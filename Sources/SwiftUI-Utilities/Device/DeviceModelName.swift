@@ -13,8 +13,13 @@
 //  latest mappings. Your input helps keep this library comprehensive and accurate.
 //
 
+#if canImport(UIKit)
 import UIKit
+#elseif canImport(AppKit)
+import AppKit
+#endif
 
+#if canImport(UIKit)
 public extension UIDevice {
     
     // MARK: - Device Model Name
@@ -160,6 +165,55 @@ public extension UIDevice {
             // MARK: -  Default for unknown visionOS Devices
             default: return identifier
             }
+            #elseif os(macOS)
+            switch identifier {
+            // MARK: - Mac Studio
+            case "Mac13,1": return "Mac Studio (M1 Max)"
+            case "Mac13,2": return "Mac Studio (M1 Ultra)"
+            case "Mac14,13": return "Mac Studio (M2 Max)"
+            case "Mac14,14": return "Mac Studio (M2 Ultra)"
+            case "Mac15,6": return "Mac Studio (M4 Max)"
+            case "Mac15,7": return "Mac Studio (M4 Ultra)"
+            // MARK: - Mac Pro
+            case "MacPro7,1": return "Mac Pro (2019)"
+            case "Mac14,8": return "Mac Pro (M2 Ultra)"
+            case "Mac15,8": return "Mac Pro (M4 Ultra)"
+            // MARK: - MacBook Air
+            case "MacBookAir10,1": return "MacBook Air (M1, 2020)"
+            case "Mac14,2": return "MacBook Air (M2, 2022)"
+            case "Mac14,15": return "MacBook Air (15-inch, M2, 2023)"
+            case "Mac15,12": return "MacBook Air (13-inch, M3, 2024)"
+            case "Mac15,13": return "MacBook Air (15-inch, M3, 2024)"
+            // MARK: - MacBook Pro
+            case "MacBookPro18,1": return "MacBook Pro (16-inch, M1 Pro, 2021)"
+            case "MacBookPro18,2": return "MacBook Pro (16-inch, M1 Max, 2021)"
+            case "MacBookPro18,3": return "MacBook Pro (14-inch, M1 Pro, 2021)"
+            case "MacBookPro18,4": return "MacBook Pro (14-inch, M1 Max, 2021)"
+            case "Mac14,5": return "MacBook Pro (14-inch, M2 Pro, 2023)"
+            case "Mac14,6": return "MacBook Pro (16-inch, M2 Pro, 2023)"
+            case "Mac14,9": return "MacBook Pro (14-inch, M2 Max, 2023)"
+            case "Mac14,10": return "MacBook Pro (16-inch, M2 Max, 2023)"
+            case "Mac15,3": return "MacBook Pro (14-inch, M3, 2023)"
+            case "Mac15,4": return "MacBook Pro (14-inch, M3 Pro, 2023)"
+            case "Mac15,5": return "MacBook Pro (14-inch, M3 Max, 2023)"
+            case "Mac15,8": return "MacBook Pro (16-inch, M3 Pro, 2023)"
+            case "Mac15,9": return "MacBook Pro (16-inch, M3 Max, 2023)"
+            case "Mac15,10": return "MacBook Pro (14-inch, M4, 2024)"
+            case "Mac15,11": return "MacBook Pro (16-inch, M4 Pro, 2024)"
+            // MARK: - iMac
+            case "iMac21,1": return "iMac (24-inch, M1, 2021)"
+            case "iMac21,2": return "iMac (24-inch, M1, 2021)"
+            case "Mac15,1": return "iMac (24-inch, M3, 2023)"
+            case "Mac15,2": return "iMac (24-inch, M4, 2024)"
+            // MARK: - Mac mini
+            case "Macmini9,1": return "Mac mini (M1, 2020)"
+            case "Mac14,3": return "Mac mini (M2, 2023)"
+            case "Mac14,12": return "Mac mini (M2 Pro, 2023)"
+            case "Mac16,10": return "Mac mini (M4, 2024)"
+            case "Mac16,11": return "Mac mini (M4 Pro, 2024)"
+            // MARK: - Default for unknown macOS Devices
+            default: return identifier
+            }
             #endif
         }
         
@@ -167,3 +221,107 @@ public extension UIDevice {
     }()
     
 }
+#endif
+
+#if canImport(AppKit) && !targetEnvironment(macCatalyst)
+import Foundation
+
+public struct DeviceInfo {
+    
+    // MARK: - Device Model Name
+    /// A computed property that returns the human-readable device model name based on the hardware identifier.
+    ///
+    /// ### Example Usage:
+    /// ```swift
+    /// print(DeviceInfo.modelName)
+    /// ```
+    /// // Output: "MacBook Pro (14-inch, M3, 2023)" (if running on an M3 MacBook Pro)
+    ///
+    public static let modelName: String = {
+        // Create a `utsname` struct to retrieve system information.
+        var systemInfo = utsname()
+        // Populate the `systemInfo` struct with the system's hardware details.
+        uname(&systemInfo)
+        
+        // Convert the hardware identifier (stored in `systemInfo.machine`) to a String.
+        let machineMirror = Mirror(reflecting: systemInfo.machine)
+        let identifier = machineMirror.children.reduce("") { identifier, element in
+            guard let value = element.value as? Int8, value != 0 else { return identifier }
+            return identifier + String(UnicodeScalar(UInt8(value)))
+        }
+        
+        /// Maps the hardware identifier to a human-readable device name.
+        /// - Parameter identifier: The hardware identifier string (e.g., "Mac14,5").
+        /// - Returns: A string representing the device model name.
+        func mapToDevice(identifier: String) -> String {
+            switch identifier {
+            // MARK: - Mac Studio
+            case "Mac13,1": return "Mac Studio (M1 Max)"
+            case "Mac13,2": return "Mac Studio (M1 Ultra)"
+            case "Mac14,13": return "Mac Studio (M2 Max)"
+            case "Mac14,14": return "Mac Studio (M2 Ultra)"
+            case "Mac15,6": return "Mac Studio (M4 Max)"
+            case "Mac15,7": return "Mac Studio (M4 Ultra)"
+            // MARK: - Mac Pro
+            case "MacPro7,1": return "Mac Pro (2019)"
+            case "Mac14,8": return "Mac Pro (M2 Ultra)"
+            case "Mac15,8": return "Mac Pro (M4 Ultra)"
+            // MARK: - MacBook Air
+            case "MacBookAir10,1": return "MacBook Air (M1, 2020)"
+            case "Mac14,2": return "MacBook Air (M2, 2022)"
+            case "Mac14,15": return "MacBook Air (15-inch, M2, 2023)"
+            case "Mac15,12": return "MacBook Air (13-inch, M3, 2024)"
+            case "Mac15,13": return "MacBook Air (15-inch, M3, 2024)"
+            // MARK: - MacBook Pro
+            case "MacBookPro18,1": return "MacBook Pro (16-inch, M1 Pro, 2021)"
+            case "MacBookPro18,2": return "MacBook Pro (16-inch, M1 Max, 2021)"
+            case "MacBookPro18,3": return "MacBook Pro (14-inch, M1 Pro, 2021)"
+            case "MacBookPro18,4": return "MacBook Pro (14-inch, M1 Max, 2021)"
+            case "Mac14,5": return "MacBook Pro (14-inch, M2 Pro, 2023)"
+            case "Mac14,6": return "MacBook Pro (16-inch, M2 Pro, 2023)"
+            case "Mac14,9": return "MacBook Pro (14-inch, M2 Max, 2023)"
+            case "Mac14,10": return "MacBook Pro (16-inch, M2 Max, 2023)"
+            case "Mac15,3": return "MacBook Pro (14-inch, M3, 2023)"
+            case "Mac15,4": return "MacBook Pro (14-inch, M3 Pro, 2023)"
+            case "Mac15,5": return "MacBook Pro (14-inch, M3 Max, 2023)"
+            case "Mac15,8": return "MacBook Pro (16-inch, M3 Pro, 2023)"
+            case "Mac15,9": return "MacBook Pro (16-inch, M3 Max, 2023)"
+            case "Mac15,10": return "MacBook Pro (14-inch, M4, 2024)"
+            case "Mac15,11": return "MacBook Pro (16-inch, M4 Pro, 2024)"
+            // MARK: - iMac
+            case "iMac21,1": return "iMac (24-inch, M1, 2021)"
+            case "iMac21,2": return "iMac (24-inch, M1, 2021)"
+            case "Mac15,1": return "iMac (24-inch, M3, 2023)"
+            case "Mac15,2": return "iMac (24-inch, M4, 2024)"
+            // MARK: - Mac mini
+            case "Macmini9,1": return "Mac mini (M1, 2020)"
+            case "Mac14,3": return "Mac mini (M2, 2023)"
+            case "Mac14,12": return "Mac mini (M2 Pro, 2023)"
+            case "Mac16,10": return "Mac mini (M4, 2024)"
+            case "Mac16,11": return "Mac mini (M4 Pro, 2024)"
+            // MARK: - Default for unknown macOS Devices
+            default: return identifier
+            }
+        }
+        
+        return mapToDevice(identifier: identifier)
+    }()
+}
+
+// MARK: - Cross-platform compatibility
+#if canImport(UIKit)
+public extension DeviceInfo {
+    /// Cross-platform access to device model name
+    static var deviceModelName: String {
+        return UIDevice.modelName
+    }
+}
+#else
+public extension DeviceInfo {
+    /// Cross-platform access to device model name
+    static var deviceModelName: String {
+        return DeviceInfo.modelName
+    }
+}
+#endif
+#endif

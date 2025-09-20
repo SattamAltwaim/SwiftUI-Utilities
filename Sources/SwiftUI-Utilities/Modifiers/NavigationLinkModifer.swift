@@ -21,7 +21,7 @@ public enum NavigationStyle {
 
 // MARK: - Public Extension for Navigation Link Simplification
 
-@available(iOS 18.0, *)
+@available(iOS 18.0, macOS 15.0, *)
 public extension View {
     /// Adds a navigation link to the view with customizable navigation styles.
     ///
@@ -67,7 +67,7 @@ public extension View {
 
 // MARK: - Private View Modifier for Navigation Link
 
-@available(iOS 18.0, *)
+@available(iOS 18.0, macOS 15.0, *)
 private struct NavigationLinkModifier<Destination: View>: ViewModifier {
     let destination: Destination       // The destination view for the navigation link.
     let navigationStyle: NavigationStyle // The navigation style for the link.
@@ -78,10 +78,18 @@ private struct NavigationLinkModifier<Destination: View>: ViewModifier {
         switch navigationStyle {
         case .zoom(let id):
             // Creates a navigation link with a zoom transition for hero-like animations.
+            #if os(iOS)
             NavigationLink(destination: destination.navigationTransition(.zoom(sourceID: id, in: matchspace))) {
                 AnyView(content.matchedTransitionSource(id: id, in: matchspace))
             }
             .buttonStyle(ScaleButtonStyle(scale: buttonScale)) // Adds a scaling effect on interaction.
+            #else
+            // Zoom transitions are not available on macOS, fall back to automatic
+            NavigationLink(destination: destination) {
+                content
+            }
+            .buttonStyle(ScaleButtonStyle(scale: buttonScale)) // Adds a scaling effect on interaction.
+            #endif
         case .automatic:
             // Creates a default navigation link with no custom transition.
             NavigationLink(destination: destination) {

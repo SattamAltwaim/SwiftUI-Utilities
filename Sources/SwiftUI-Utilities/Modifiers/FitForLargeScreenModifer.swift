@@ -10,7 +10,7 @@ import SwiftUI
 
 // MARK: - Public Extension for Large Screen Adaptation
 
-@available(iOS 17.0, *)
+@available(iOS 17.0, macOS 14.0, *)
 public extension View {
     /// Adjusts the maximum width of a view for large screens.
     ///
@@ -39,13 +39,13 @@ public extension View {
 
 // MARK: - Private View Modifier for Large Screen Adaptation
 
-@available(iOS 17.0, *)
+@available(iOS 17.0, macOS 14.0, *)
 private struct FitForLargeScreenModifier: ViewModifier {
     let maxWidth: CGFloat // The maximum width for large screens.
 
     func body(content: Content) -> some View {
         content
-            .frame(maxWidth: UIScreen.isLargeScreen ? maxWidth : nil) // Limit width only on large screens
+            .frame(maxWidth: DeviceScreen.isLargeScreen ? maxWidth : nil) // Limit width only on large screens
             .containerRelativeFrame(.horizontal) // Ensure proper layout within the container
     }
 }
@@ -61,7 +61,7 @@ private struct FitForLargeScreenModifier: ViewModifier {
 
 2. `FitForLargeScreenModifier`:
    - A private `ViewModifier` that adjusts the `maxWidth` of the view's frame dynamically based on the device type.
-   - It uses `UIScreen.isLargeScreen` to determine if the current device is considered a large screen.
+   - It uses `DeviceScreen.isLargeScreen` to determine if the current device is considered a large screen.
 
 3. Key Components:
    - **`frame(maxWidth:)`:**
