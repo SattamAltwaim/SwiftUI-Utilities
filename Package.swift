@@ -11,14 +11,14 @@ let package = Package(
         .library(name: "SwiftUI-Utilities", targets: ["SwiftUI-Utilities"]),
     ],
     dependencies: [
-        // No external dependencies for better cross-platform compatibility
+        .package(url: "https://github.com/SattamAltwaim/FileImporters.git", branch: "main")
     ],
     targets: [
         // Targets are the basic building blocks of a package, defining a module or a test suite.
         // Targets can depend on other targets in this package and products from dependencies.
         .target(
             name: "SwiftUI-Utilities",
-            dependencies: [],
+            dependencies: [.product(name: "FileImporters", package: "FileImporters")],
             resources: [.process("Colors/ColorAssets.xcassets")]
         )
     ]
