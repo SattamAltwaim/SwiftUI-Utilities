@@ -1,5 +1,5 @@
 {
-  "originHash" : "68c3890f389fe32b814e28857ffc62010fbeb560385733d973b0e366f021ffe3",
+  "originHash" : "ddd670ba35aebaa3784b9e551481490d7a80e092bc0822e5d294203ca5f1916a",
   "pins" : [
     {
       "identity" : "documentscannerview",
@@ -16,7 +16,7 @@
       "location" : "https://github.com/SattamAltwaim/FileImporters.git",
       "state" : {
         "branch" : "main",
-        "revision" : "67b725b596ce9600325efcef2aa57bfdbb951b2c"
+        "revision" : "982a94d8e66e3e84521f9f576386b4da3438a087"
       }
     }
   ],

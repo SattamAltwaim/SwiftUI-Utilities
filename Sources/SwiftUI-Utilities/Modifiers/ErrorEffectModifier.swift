@@ -10,7 +10,7 @@ import SwiftUI
 
 // MARK: - Public Extension for Error Effect
 
-@available(iOS 17.0, *)
+@available(iOS 17.0, macOS 14.0, *)
 public extension View {
     /// Adds an "error effect" animation to the view.
     ///
@@ -44,7 +44,7 @@ public extension View {
 
 // MARK: - Private View Modifier for Error Effect
 
-@available(iOS 17.0, *)
+@available(iOS 17.0, macOS 14.0, *)
 private struct ErrorEffectModifier: ViewModifier {
     @Binding var trigger: Bool // Binding to control when the effect is triggered.
     let magnitude: CGFloat // The magnitude of the shaking effect.

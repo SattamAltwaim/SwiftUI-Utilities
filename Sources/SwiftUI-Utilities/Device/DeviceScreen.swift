@@ -5,8 +5,13 @@
 //  Created by Sattam Altwaim on 06/01/2025.
 //
 
+#if canImport(UIKit)
 import UIKit
+#elseif canImport(AppKit)
+import AppKit
+#endif
 
+#if canImport(UIKit)
 public extension UIScreen {
     
     // MARK: - Display Corner Radius
@@ -16,7 +21,7 @@ public extension UIScreen {
     //  These values were adapted from https://github.com/kylebshr/ScreenCorners
     //  where a private API `_displayCornerRadius` was used to report these values.
     //
-    //  Note: This function depends on `UIDevice.modelName`, which maps device identifiers
+    //  Note: This function depends on device model name detection, which maps device identifiers
     //  to model names. This mapping may not always return a valid model name.
     ///
     /// ### Example Usage:
@@ -28,7 +33,11 @@ public extension UIScreen {
     /// - Parameter defaultValue: The value to return if the device display has no corner radius or the model is not recognized. Default is `0.00`.
     /// - Returns: The corner radius of the display for the device, or the default value if unknown.
     static func displayCornerRadius(defaultValue: CGFloat = 0.00) -> CGFloat {
+        #if canImport(UIKit)
         let device = UIDevice.modelName
+        #else
+        let device = DeviceInfo.modelName
+        #endif
         let noSimulator = device.replacingOccurrences(of: "Simulator ", with: "")
         switch noSimulator {
         case "iPhone X", "iPhone XS", "iPhone XS Max", "iPhone 11 Pro", "iPhone 11 Pro Max":
@@ -92,5 +101,60 @@ public extension UIScreen {
         @unknown default:
             false
         }
+    }
+}
+#endif
+
+#if canImport(AppKit) && !targetEnvironment(macCatalyst)
+public struct ScreenInfo {
+    
+    // MARK: - Display Corner Radius
+    /// Retrieves the corner radius of the display for known device models.
+    ///
+    /// - Parameter defaultValue: The value to return if the device display has no corner radius or the model is not recognized. Default is `0.00`.
+    /// - Returns: The corner radius of the display for the device, or the default value if unknown.
+    public static func displayCornerRadius(defaultValue: CGFloat = 0.00) -> CGFloat {
+        let device = DeviceInfo.modelName
+        switch device {
+        // Mac displays typically don't have rounded corners like mobile devices
+        // But if we want to provide some future-proofing for potential rounded displays
+        default:
+            return defaultValue
+        }
+    }
+    
+    // MARK: - Large Screen Check
+    /// Determines if the current device has a large screen.
+    ///
+    /// On macOS, this always returns `true` since Macs are considered large screen devices.
+    public static var isLargeScreen: Bool {
+        return true
+    }
+}
+#endif
+
+// MARK: - Cross-platform compatibility
+public struct DeviceScreen {
+    
+    /// Cross-platform method to get display corner radius
+    public static func displayCornerRadius(defaultValue: CGFloat = 0.00) -> CGFloat {
+        #if canImport(UIKit)
+        return UIScreen.displayCornerRadius(defaultValue: defaultValue)
+        #elseif canImport(AppKit) && !targetEnvironment(macCatalyst)
+        return ScreenInfo.displayCornerRadius(defaultValue: defaultValue)
+        #else
+        return defaultValue
+        #endif
+    }
+    
+    /// Cross-platform property to check if device has a large screen
+    public static var isLargeScreen: Bool {
+        #if canImport(UIKit)
+        return UIScreen.isLargeScreen
+        #elseif canImport(AppKit) && !targetEnvironment(macCatalyst)
+        return ScreenInfo.isLargeScreen
+        #else
+        return false
+        #endif
     }
 }

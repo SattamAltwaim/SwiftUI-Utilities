@@ -5,21 +5,26 @@
 //  Created by Sattam Altwaim on 11/01/2025.
 //
 
+#if canImport(UIKit)
+import UIKit
+#elseif canImport(AppKit)
+import AppKit
+#endif
 import SwiftUI
 
-@available(iOS 13.0, *)
+@available(iOS 13.0, macOS 10.15, *)
 public extension Color {
     static var invertedPrimary: Color {
-        return .inverted
+        return Color("inverted", bundle: Bundle.module)
     }
     static var primaryBackground: Color {
-        return .background1
+        return Color("background1", bundle: Bundle.module)
     }
     static var secondaryBackground: Color {
-        return .background2
+        return Color("background2", bundle: Bundle.module)
     }
     static var tertiaryBackground: Color {
-        return .background3
+        return Color("background3", bundle: Bundle.module)
     }
 }
 
@@ -45,11 +50,19 @@ fileprivate extension Color {
         var b: CGFloat = 0
         var a: CGFloat = 0
         
-        // Convert `Color` to `UIColor` and extract RGBA components
+        // Convert `Color` to platform color and extract RGBA components
+        #if canImport(UIKit)
         guard UIColor(self).getRed(&r, green: &g, blue: &b, alpha: &a) else {
             // Ensure the color is RGB-compatible; otherwise, return nil
             return nil
         }
+        #elseif canImport(AppKit)
+        let nsColor = NSColor(self)
+        guard let rgbColor = nsColor.usingColorSpace(.sRGB) else {
+            return nil
+        }
+        rgbColor.getRed(&r, green: &g, blue: &b, alpha: &a)
+        #endif
         
         return (r, g, b, a)
     }
@@ -113,7 +126,7 @@ extension Color: Codable {
 
 // MARK: - Hexadecimal Conversion
 
-@available(iOS 13.0, *)
+@available(iOS 13.0, macOS 10.15, *)
 public extension Color {
     /// Initializes a `Color` from a hexadecimal string.
     ///
@@ -175,10 +188,20 @@ public extension Color {
     ///
     /// - Returns: A hexadecimal string representation of the color.
     func hex() -> String? {
+        #if canImport(UIKit)
         let uic = UIColor(self)
         guard let components = uic.cgColor.components, components.count >= 3 else {
             return nil
         }
+        #elseif canImport(AppKit)
+        let nsColor = NSColor(self)
+        guard let rgbColor = nsColor.usingColorSpace(.sRGB),
+              let components = rgbColor.cgColor.components, components.count >= 3 else {
+            return nil
+        }
+        #else
+        return nil
+        #endif
         let r = Float(components[0])
         let g = Float(components[1])
         let b = Float(components[2])
@@ -212,8 +235,16 @@ public extension Color {
     ///
     /// - Returns: A `Color` adapted for dark mode.
     var darkAppearance: Color {
+        #if canImport(UIKit)
         let darkColor = UIColor(self).resolvedColor(with: UITraitCollection(userInterfaceStyle: .dark))
         return Color(darkColor)
+        #elseif canImport(AppKit)
+        // On macOS, we don't have dynamic appearance resolution like iOS
+        // Return the original color as fallback
+        return self
+        #else
+        return self
+        #endif
     }
 
     /// A computed property that returns the light-mode variant of the `Color`.
@@ -227,7 +258,15 @@ public extension Color {
     ///
     /// - Returns: A `Color` adapted for light mode.
     var lightAppearance: Color {
+        #if canImport(UIKit)
         let lightColor = UIColor(self).resolvedColor(with: UITraitCollection(userInterfaceStyle: .light))
         return Color(lightColor)
+        #elseif canImport(AppKit)
+        // On macOS, we don't have dynamic appearance resolution like iOS
+        // Return the original color as fallback
+        return self
+        #else
+        return self
+        #endif
     }
 }
