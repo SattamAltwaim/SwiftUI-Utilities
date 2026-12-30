@@ -46,56 +46,29 @@ public extension View {
 
 @available(iOS 17.0, macOS 14.0, *)
 private struct ErrorEffectModifier: ViewModifier {
-    @Binding var trigger: Bool // Binding to control when the effect is triggered.
-    let magnitude: CGFloat // The magnitude of the shaking effect.
-    @State private var animatedTrigger = false // Internal state to control the animation.
+    @Binding var trigger: Bool
+    let magnitude: CGFloat
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var offset: CGFloat = 0
 
     func body(content: Content) -> some View {
         content
-            .offset(x: animatedTrigger ? magnitude : 0) // Apply horizontal offset for the shake effect.
-            .onChange(of: trigger) { _, _ in
-                // Observe changes to the `trigger` binding.
-                withAnimation(.spring) {
-                    // Trigger the shake animation using a spring animation.
-                    animatedTrigger = true
-                    
-                    // Trigger haptic feedback for an error.
-                    Haptic.instance.notification(type: .error)
-                    
-                    // Reset the animation and the trigger after a short delay.
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
-                        self.trigger = false
-                        self.animatedTrigger = false
-                    }
+            .offset(x: offset)
+            .sensoryFeedback(.error, trigger: trigger) { _, newValue in newValue }
+            .task(id: trigger) {
+                guard trigger else {
+                    offset = 0
+                    return
+                }
+                if !reduceMotion {
+                    withAnimation(.easeOut(duration: 0.1)) { offset = magnitude }
+                    try? await Task.sleep(for: .milliseconds(100))
+                    guard !Task.isCancelled else { return }
+                }
+                withAnimation(reduceMotion ? nil : .spring) {
+                    offset = 0
+                    trigger = false
                 }
             }
     }
 }
-
-// MARK: - Detailed Comments
-
-/*
-1. `errorEffect(_:magnitude:)`:
-   - A public extension on `View` that makes it easy to add an error effect to any view.
-   - It wraps the `ErrorEffectModifier` to simplify usage for developers.
-
-2. `ErrorEffectModifier`:
-   - A private `ViewModifier` that applies the error effect to a view.
-   - The modifier listens for changes to a `trigger` binding and applies an animation and haptic feedback.
-
-3. Parameters:
-   - `trigger`: A `Binding<Bool>` that activates the effect when set to `true`.
-   - `magnitude`: A `CGFloat` that defines the intensity of the shaking motion.
-
-4. Animation Details:
-   - The shake effect uses a horizontal offset (`offset(x:)`) with a spring animation for a smooth, natural feel.
-
-5. Haptic Feedback:
-   - The `Haptic.instance.notification(type: .error)` call triggers a vibration to indicate an error.
-
-6. Reset Mechanism:
-   - The `trigger` binding and the internal state `animatedTrigger` are reset after a short delay (0.1 seconds) to prepare for future triggers.
-
-7. Example Usage:
-   - The provided example demonstrates how to add the error effect to a button that simulates an error event.
-*/

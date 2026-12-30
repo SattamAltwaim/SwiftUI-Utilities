@@ -41,36 +41,19 @@ public extension View {
 
 @available(iOS 17.0, macOS 14.0, *)
 private struct FitForLargeScreenModifier: ViewModifier {
-    let maxWidth: CGFloat // The maximum width for large screens.
+    let maxWidth: CGFloat
+    #if os(iOS)
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+    #endif
 
     func body(content: Content) -> some View {
+        #if os(iOS)
+        let limit = horizontalSizeClass == .regular ? maxWidth : nil
+        #else
+        let limit = maxWidth
+        #endif
         content
-            .frame(maxWidth: DeviceScreen.isLargeScreen ? maxWidth : nil) // Limit width only on large screens
-            .containerRelativeFrame(.horizontal) // Ensure proper layout within the container
+            .frame(maxWidth: limit)
+            .containerRelativeFrame(.horizontal)
     }
 }
-
-// MARK: - Detailed Comments
-
-/*
-1. `fitForLargeScreen(maxWidth:)`:
-   - A public extension on `View` to easily apply the `FitForLargeScreenModifier`.
-   - It defaults to a `maxWidth` of `500`, which can be overridden as needed.
-   - Example usage demonstrates how to apply the modifier to a rectangular button that
-     initially stretches to full width but gets limited to `400` points on large screens.
-
-2. `FitForLargeScreenModifier`:
-   - A private `ViewModifier` that adjusts the `maxWidth` of the view's frame dynamically based on the device type.
-   - It uses `DeviceScreen.isLargeScreen` to determine if the current device is considered a large screen.
-
-3. Key Components:
-   - **`frame(maxWidth:)`:**
-     - Sets the maximum width of the view only on large screens. On smaller screens, it allows the view to use the full width.
-   - **`containerRelativeFrame(.horizontal)`:**
-     - Adjusts the view's position relative to its container, ensuring proper alignment and spacing.
-
-4. Example Usage:
-   - The example shows how to use this modifier with a button that:
-     - Initially has a maximum width of `.infinity` (full width).
-     - Gets constrained to a maximum width of `500` points on large screens (e.g., iPads or Macs).
-*/

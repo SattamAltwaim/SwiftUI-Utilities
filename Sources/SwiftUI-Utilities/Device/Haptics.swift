@@ -7,6 +7,8 @@
 
 #if canImport(UIKit)
 import UIKit
+#elseif os(macOS)
+import AppKit
 #endif
 import Foundation
 import SwiftUI
@@ -14,7 +16,7 @@ import SwiftUI
 // MARK: - Cross-platform Haptic Feedback Types
 
 /// Cross-platform haptic feedback types for notification feedback
-public enum HapticNotificationType {
+public enum HapticNotificationType: Sendable {
     case success
     case warning
     case error
@@ -31,7 +33,7 @@ public enum HapticNotificationType {
 }
 
 /// Cross-platform haptic feedback types for impact feedback
-public enum HapticImpactStyle {
+public enum HapticImpactStyle: Sendable {
     case light
     case medium
     case heavy
@@ -56,7 +58,7 @@ public enum HapticImpactStyle {
 ///
 /// This class provides methods to generate haptic feedback using platform-specific
 /// haptic generators. On iOS, it uses UIKit's feedback generators. On macOS,
-/// the methods are no-ops since haptic feedback is not available.
+/// supported trackpads use the generic AppKit feedback pattern.
 /// It uses a singleton pattern to ensure consistent access throughout the app.
 public class Haptic {
     /// Singleton instance of the `Haptic` class.
@@ -78,8 +80,9 @@ public class Haptic {
         let generator = UINotificationFeedbackGenerator()
         // Trigger the feedback based on the provided type.
         generator.notificationOccurred(type.uiKitType)
+        #elseif os(macOS)
+        NSHapticFeedbackManager.defaultPerformer.perform(.generic, performanceTime: .now)
         #endif
-        // On macOS, haptic feedback is not available, so this is a no-op
     }
     
     /// Triggers an impact-style haptic feedback.
@@ -97,7 +100,8 @@ public class Haptic {
         let generator = UIImpactFeedbackGenerator(style: style.uiKitStyle)
         // Trigger the feedback.
         generator.impactOccurred()
+        #elseif os(macOS)
+        NSHapticFeedbackManager.defaultPerformer.perform(.generic, performanceTime: .now)
         #endif
-        // On macOS, haptic feedback is not available, so this is a no-op
     }
 }

@@ -96,88 +96,35 @@ public struct TrackableScrollView<Content>: View where Content: View {
         self.content = content()
     }
     
-    // MARK: - Body
-    /// The body of the `TrackableScrollView`.
-    ///
-    /// This consists of a `ScrollView` wrapped in a `GeometryReader` for tracking
-    /// scroll offset changes. The `onPreferenceChange` modifier observes the offset updates.
     public var body: some View {
-        GeometryReader { outsideProxy in
-            ScrollView(self.axes) {
-                ZStack(alignment: self.axes == .vertical ? .top : .leading) {
-                    // Invisible view to measure the scroll offset.
-                    GeometryReader { insideProxy in
-                        Color.clear
-                            .preference(
-                                key: ScrollOffsetPreferenceKey.self,
-                                value: [
-                                    self.calculateContentOffset(
-                                        fromOutsideProxy: outsideProxy,
-                                        insideProxy: insideProxy
-                                    )
-                                ]
-                            )
-                    }
-                    VStack {
-                        // Display the scrollable content.
-                        self.content
-                    }
+        let vertical = axes == .vertical
+        Group {
+            if #available(iOS 18, macOS 15, *) {
+                ScrollView(axes) {
+                    VStack { content }
                 }
-            }
-            .contentMargins(.top, topMargin)    // Apply top margin.
-            .contentMargins(.bottom, bottomMargin) // Apply bottom margin.
-            .contentMargins(.leading, leadingMargin) // Apply leading margin.
-            .contentMargins(.trailing, trailingMargin) // Apply trailing margin.
-            .scrollIndicators(self.scrollIndicators) // Configure scroll indicator visibility.
-            .scrollClipDisabled() // Disable scroll clipping for smoother scrolling.
-            .onPreferenceChange(ScrollOffsetPreferenceKey.self) { value in
-                // Update the offset using the provided closure on the main thread.
-                Task { @MainActor in
-                    self.onOffsetChange(value[0])
+                .onScrollGeometryChange(for: CGFloat.self) { geometry in
+                    vertical ? geometry.contentOffset.y : geometry.contentOffset.x
+                } action: { _, offset in
+                    onOffsetChange(offset)
+                }
+            } else {
+                ScrollView(axes) {
+                    VStack { content }
+                        .onGeometryChange(for: CGFloat.self) { proxy in
+                            let origin = proxy.frame(in: .scrollView).origin
+                            return vertical ? -origin.y : -origin.x
+                        } action: { offset in
+                            onOffsetChange(offset)
+                        }
                 }
             }
         }
-    }
-    
-    // MARK: - Private Methods
-    /// Calculates the content offset based on the outer and inner geometry proxies.
-    ///
-    /// - Parameters:
-    ///   - outsideProxy: The geometry proxy representing the outer scroll view bounds.
-    ///   - insideProxy: The geometry proxy representing the inner content bounds.
-    /// - Returns: The calculated offset (vertical or horizontal).
-    private func calculateContentOffset(
-        fromOutsideProxy outsideProxy: GeometryProxy,
-        insideProxy: GeometryProxy
-    ) -> CGFloat {
-        if axes == .vertical {
-            // Calculate the vertical offset.
-            return outsideProxy.frame(in: .global).minY - insideProxy.frame(in: .global).minY
-        } else {
-            // Calculate the horizontal offset.
-            return outsideProxy.frame(in: .global).minX - insideProxy.frame(in: .global).minX
-        }
-    }
-}
-
-// MARK: - ScrollOffsetPreferenceKey
-/// A preference key for passing scroll offset data up the view hierarchy.
-///
-/// This key enables the `TrackableScrollView` to communicate offset changes
-/// through SwiftUI's preference system.
-private struct ScrollOffsetPreferenceKey: PreferenceKey {
-    /// The type of data stored by this key.
-    typealias Value = [CGFloat]
-    
-    /// The default value (an array containing a single zero).
-    static let defaultValue: Value = [0]
-    
-    /// Combines multiple values into a single array.
-    ///
-    /// - Parameters:
-    ///   - value: The current value to modify.
-    ///   - nextValue: A closure providing the next value to merge.
-    static func reduce(value: inout Value, nextValue: () -> Value) {
-        value.append(contentsOf: nextValue())
+        .contentMargins(.top, topMargin)
+        .contentMargins(.bottom, bottomMargin)
+        .contentMargins(.leading, leadingMargin)
+        .contentMargins(.trailing, trailingMargin)
+        .scrollIndicators(scrollIndicators)
+        .scrollClipDisabled()
     }
 }

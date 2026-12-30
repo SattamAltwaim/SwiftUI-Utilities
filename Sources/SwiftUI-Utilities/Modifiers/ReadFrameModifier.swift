@@ -29,33 +29,10 @@ public extension View {
     /// ```
     func readFrame(_ onFrameChange: @escaping (CGRect) -> Void) -> some View {
         // Applies the custom view modifier `ReadFrameModifier`
-        return self.modifier(ReadFrameModifier(onFrameChange: onFrameChange))
-    }
-}
-
-// MARK: - Private View Modifier for Reading Frame
-@available(iOS 17.0, *)
-private struct ReadFrameModifier: ViewModifier {
-    /// Closure to receive the updated frame
-    let onFrameChange: (CGRect) -> Void
-    
-    /// `body(content:)` applies the frame observer to the provided content
-    func body(content: Content) -> some View {
-        content
-            .overlay {
-                GeometryReader { proxy in
-                    Color.clear // Invisible view that forces layout calculations
-                        .onAppear {
-                            // Capture the initial frame of the view when it appears
-                            let frame = proxy.frame(in: .global)
-                            onFrameChange(frame)
-                        }
-                        .onChange(of: proxy.frame(in: .global)) { oldFrame, newFrame in
-                            // Prevent redundant updates by checking if the frame actually changed
-                            guard newFrame != oldFrame else { return }
-                            onFrameChange(newFrame)
-                        }
-                }
-            }
+        onGeometryChange(for: CGRect.self) { proxy in
+            proxy.frame(in: .global)
+        } action: { frame in
+            onFrameChange(frame)
+        }
     }
 }

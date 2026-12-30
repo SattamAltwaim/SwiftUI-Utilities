@@ -28,6 +28,26 @@ Some of the highlights of **SwiftUI-Utilities**:
 > This package includes [**FileImporters**](https://github.com/SattamAltwaim/FileImporters.git) as a dependency.  
 > For more details, visit the [FileImporters GitHub repository](https://github.com/SattamAltwaim/FileImporters.git).
 
+## Devices and adaptive layout
+
+The package supports iOS 17, Mac Catalyst 17 and macOS 14 with Swift 6. It uses native scroll geometry and zoom navigation when available and keeps compatible behavior on the minimum systems.
+
+```swift
+import SwiftUI_Utilities
+
+@MainActor
+func displayInfo() {
+    print(DeviceInfo.modelName)
+    print(DeviceScreen.displayCornerRadius(defaultValue: 0))
+    print(DeviceScreen.displayCornerRadii())
+}
+```
+
+- `UIDevice.modelName` and `DeviceInfo.modelName` share a hardware identifier table. Simulator names keep the `Simulator ` prefix. Unknown hardware keeps its identifier.
+- New phone and tablet radii come from the display profiles in Xcode 27.3. They are estimates in points. Square screens, Macs and unknown models use the caller's fallback. On iPhone Duo the scalar value uses the larger corner. The pair gives left and right radii in native portrait coordinates. The outer screen uses 8 and 59 points, and the inner screen uses 55 points on both sides.
+- Use `.fitForLargeScreen()` for a view that responds to its own size class. For shapes that follow a window's live corners, use [ConcentricRectangle](https://developer.apple.com/documentation/swiftui/concentricrectangle) on iOS 26 or later. Apple's [iPhone Duo guide](https://developer.apple.com/videos/play/tech-talks/111461/) covers resizing and asymmetric safe areas.
+- For future table updates, compare [iPhone names](https://support.apple.com/108044), [iPad names](https://support.apple.com/108043) and [Mac identifiers](https://support.apple.com/102767) with Xcode's simulator profiles. Add each new identifier and its display data together in `DeviceModelName.swift`.
+
 <h2>🛠️ Installation Steps:</h2>
 
 <p>1. Open Xcode and navigate to File &gt; Swift Packages &gt; Add Package Dependency</p>

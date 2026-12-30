@@ -69,82 +69,32 @@ public struct StepsIndicatorView: View {
     ///   - totalSteps: The total number of steps in the process.
     ///   - currentStep: The current step in the process (1-indexed)
     public init(totalSteps: Int, currentStep: Int) {
-        self.totalSteps = totalSteps
-        self.currentStep = currentStep
-        self.animate = animate
-        self.width = width
+        self.totalSteps = max(0, totalSteps)
+        self.currentStep = min(max(0, currentStep), max(0, totalSteps))
     }
-    
-    /// Controls the animation state for the current step's progress fill.
-    /// Toggles between false and true to trigger the sliding animation.
-    @State private var animate = false
-    
-    /// Stores the width of the current step capsule for the sliding animation.
-    /// Updated by the frame reader to ensure the animation fills the exact width.
-    @State private var width: CGFloat = 0
-    
-    // MARK: - Body
-    /// Creates the visual layout of the steps indicator.
-    ///
-    /// Uses an HStack to arrange capsule indicators horizontally, with different
-    /// styling based on each step's completion state.
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var appeared = false
+
     public var body: some View {
-        HStack { // Horizontal arrangement of step indicators
-            ForEach(0..<totalSteps, id: \.self) { step in
-                if step < (currentStep - 1) {
-                    // Completed steps: filled with tint color
-                    Capsule()
-                        .foregroundStyle(TintShapeStyle())
-                        // Uses TintShapeStyle for automatic light/dark mode adaptation
-                } else if step == (currentStep - 1) {
-                    // Current step: animated progress with sliding fill
-                    Capsule()
-                        .foregroundStyle(Color.secondaryBackground)
-                        // Background capsule uses secondary color for subtle appearance
-                        .readFrame(updateWidth)
-                        // Reads the frame to get exact width for animation
-                        .onAppear(perform: {
-                            withAnimation(.linear(duration: 0.5)) {
-                                animate = true
-                            }
-                        })
-                        // Triggers animation when this step becomes current
-                        .overlay(alignment: .leading) {
-                            Capsule()
-                                .foregroundStyle(TintShapeStyle())
-                                // Progress fill uses tint color to match completed steps
-                                .frame(width: animate ? width : 0, alignment: .leading)
-                                // Animates from 0 width to full width when animate is true
-                        }
-                } else {
-                    // Future steps: unfilled background only
-                    Capsule()
-                        .foregroundStyle(Color.secondaryBackground)
-                        // Uses secondary background to indicate incomplete state
-                }
+        HStack {
+            ForEach(0..<totalSteps, id: \.self) { index in
+                Capsule()
+                    .fill(Color.secondaryBackground)
+                    .overlay {
+                        Capsule()
+                            .fill(.tint)
+                            .scaleEffect(x: index < currentStep && (appeared || index + 1 < currentStep) ? 1 : 0,
+                                         anchor: .leading)
+                    }
             }
         }
         .frame(maxWidth: .infinity, maxHeight: 5)
-        // Expands to fill available width while maintaining fixed height
-        .onChange(of: currentStep) { _, _ in
-            // Reset and restart animation when step changes
-            animate = false
-            withAnimation(.linear(duration: 0.5)) {
-                animate = true
-            }
+        .animation(reduceMotion ? nil : .linear(duration: 0.5), value: currentStep)
+        .onAppear {
+            withAnimation(reduceMotion ? nil : .linear(duration: 0.5)) { appeared = true }
         }
-    }
-    
-    // MARK: - Helper Methods
-    /// Updates the stored width value when the frame changes.
-    ///
-    /// This function is called by the frame reader to capture the exact width
-    /// of the current step capsule, ensuring the animation fills the complete width.
-    ///
-    /// - Parameter frame: The CGRect containing the capsule's frame information.
-    private func updateWidth(_ frame: CGRect) {
-        DispatchQueue.main.async {
-            width = frame.width // Store the width for use in the animation
-        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityValue("\(currentStep) / \(totalSteps)")
     }
 }

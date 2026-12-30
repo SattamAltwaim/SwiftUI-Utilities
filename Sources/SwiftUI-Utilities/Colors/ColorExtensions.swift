@@ -71,10 +71,10 @@ fileprivate extension Color {
 // MARK: - Codable Conformance for Color
 
 @available(iOS 14.0, *)
-extension Color: Codable {
+extension Color: @retroactive Codable {
     /// Keys used for encoding and decoding `Color` objects.
     enum CodingKeys: String, CodingKey {
-        case red, green, blue
+        case red, green, blue, alpha
     }
     
     /// Decodes a `Color` object from its encoded RGBA values.
@@ -99,7 +99,8 @@ extension Color: Codable {
         let g = try container.decode(Double.self, forKey: .green)
         let b = try container.decode(Double.self, forKey: .blue)
         
-        self.init(red: r, green: g, blue: b)
+        let a = try container.decodeIfPresent(Double.self, forKey: .alpha) ?? 1
+        self.init(red: r, green: g, blue: b, opacity: a)
     }
     
     /// Encodes a `Color` object into its RGBA values.
@@ -113,7 +114,7 @@ extension Color: Codable {
     /// ```
     public func encode(to encoder: Encoder) throws {
         guard let colorComponents = self.colorComponents else {
-            return
+            throw EncodingError.invalidValue(self, .init(codingPath: encoder.codingPath, debugDescription: "Cannot resolve RGB components"))
         }
         
         var container = encoder.container(keyedBy: CodingKeys.self)
@@ -121,6 +122,9 @@ extension Color: Codable {
         try container.encode(colorComponents.red, forKey: .red)
         try container.encode(colorComponents.green, forKey: .green)
         try container.encode(colorComponents.blue, forKey: .blue)
+        if colorComponents.alpha != 1 {
+            try container.encode(colorComponents.alpha, forKey: .alpha)
+        }
     }
 }
 
@@ -142,19 +146,13 @@ public extension Color {
     ///
     /// - Parameter hex: The hexadecimal color string. Can include a leading `#`.
     init?(hex: String) {
-        var hexSanitized = hex.trimmingCharacters(in: .whitespacesAndNewlines)
-        hexSanitized = hexSanitized.replacingOccurrences(of: "#", with: "")
-        
-        var rgb: UInt64 = 0
-        var r: CGFloat = 0.0
-        var g: CGFloat = 0.0
-        var b: CGFloat = 0.0
-        var a: CGFloat = 1.0
-        
-        let length = hexSanitized.count
-        
-        guard Scanner(string: hexSanitized).scanHexInt64(&rgb) else { return nil }
-        
+        var digits = hex.trimmingCharacters(in: .whitespacesAndNewlines)
+        if digits.first == "#" { digits.removeFirst() }
+        let length = digits.count
+        guard digits.allSatisfy(\.isHexDigit), let rgb = UInt64(digits, radix: 16) else { return nil }
+        let r, g, b: CGFloat
+        var a: CGFloat = 1
+
         if length == 6 {
             // Extract RGB components
             r = CGFloat((rgb & 0xFF0000) >> 16) / 255.0
@@ -188,34 +186,12 @@ public extension Color {
     ///
     /// - Returns: A hexadecimal string representation of the color.
     func hex() -> String? {
-        #if canImport(UIKit)
-        let uic = UIColor(self)
-        guard let components = uic.cgColor.components, components.count >= 3 else {
-            return nil
-        }
-        #elseif canImport(AppKit)
-        let nsColor = NSColor(self)
-        guard let rgbColor = nsColor.usingColorSpace(.sRGB),
-              let components = rgbColor.cgColor.components, components.count >= 3 else {
-            return nil
-        }
-        #else
-        return nil
-        #endif
-        let r = Float(components[0])
-        let g = Float(components[1])
-        let b = Float(components[2])
-        var a = Float(1.0)
-        
-        if components.count >= 4 {
-            a = Float(components[3])
-        }
-        
-        if a != Float(1.0) {
-            return String(format: "%02lX%02lX%02lX%02lX", lroundf(r * 255), lroundf(g * 255), lroundf(b * 255), lroundf(a * 255))
-        } else {
-            return String(format: "%02lX%02lX%02lX", lroundf(r * 255), lroundf(g * 255), lroundf(b * 255))
-        }
+        guard let values = colorComponents else { return nil }
+        var components = [values.red, values.green, values.blue]
+        if values.alpha < 1 { components.append(values.alpha) }
+        return components.map { component in
+            String(format: "%02X", Int((min(1, max(0, component)) * 255).rounded()))
+        }.joined()
     }
 }
 
@@ -224,49 +200,13 @@ public extension Color {
 @available(iOS 14.0, *)
 public extension Color {
 
-    /// A computed property that returns the dark-mode variant of the `Color`.
-    ///
-    /// This resolves the equivalent `UIColor` against a dark appearance and returns its equivalent `Color`.
-    ///
-    /// ### Example Usage:
-    /// ```swift
-    /// let darkRed = Color.red.darkAppearance
-    /// ```
-    ///
-    /// - Returns: A `Color` adapted for dark mode.
-    var darkAppearance: Color {
-        #if canImport(UIKit)
-        let darkColor = UIColor(self).resolvedColor(with: UITraitCollection(userInterfaceStyle: .dark))
-        return Color(darkColor)
-        #elseif canImport(AppKit)
-        // On macOS, we don't have dynamic appearance resolution like iOS
-        // Return the original color as fallback
-        return self
-        #else
-        return self
-        #endif
-    }
+    /// Resolve dynamic SwiftUI colors under the requested color scheme.
+    var darkAppearance: Color { resolved(in: .dark) }
+    var lightAppearance: Color { resolved(in: .light) }
 
-    /// A computed property that returns the light-mode variant of the `Color`.
-    ///
-    /// This resolves the equivalent `UIColor` against a light appearance and returns its equivalent `Color`.
-    ///
-    /// ### Example Usage:
-    /// ```swift
-    /// let lightRed = Color.red.lightAppearance
-    /// ```
-    ///
-    /// - Returns: A `Color` adapted for light mode.
-    var lightAppearance: Color {
-        #if canImport(UIKit)
-        let lightColor = UIColor(self).resolvedColor(with: UITraitCollection(userInterfaceStyle: .light))
-        return Color(lightColor)
-        #elseif canImport(AppKit)
-        // On macOS, we don't have dynamic appearance resolution like iOS
-        // Return the original color as fallback
-        return self
-        #else
-        return self
-        #endif
+    private func resolved(in scheme: ColorScheme) -> Color {
+        var environment = EnvironmentValues()
+        environment.colorScheme = scheme
+        return Color(resolve(in: environment))
     }
 }

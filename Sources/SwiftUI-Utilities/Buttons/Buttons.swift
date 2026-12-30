@@ -113,6 +113,9 @@ public struct RoundedButton: View {
                     .scaleEffect(1.1) // Slightly enlarges the spinner for visibility.
             }
         }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(title))
+        .accessibilityValue(isLoading ? Text("Loading") : Text(""))
         .frame(maxWidth: .infinity, maxHeight: height)
         // Ensures the button expands to fill available horizontal space and maintains its height.
 
@@ -225,6 +228,9 @@ public struct CapsuleButton: View {
                     .scaleEffect(1.1) // Slightly enlarges the spinner for visibility.
             }
         }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(title))
+        .accessibilityValue(isLoading ? Text("Loading") : Text(""))
         .frame(maxWidth: .infinity, maxHeight: height)
         // Ensures the button expands to fill available horizontal space and maintains its height.
 

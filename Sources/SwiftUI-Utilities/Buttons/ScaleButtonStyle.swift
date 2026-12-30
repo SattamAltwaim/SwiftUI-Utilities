@@ -20,35 +20,19 @@ public struct ScaleButtonStyle: ButtonStyle {
     /// The haptic feedback style to use when the button is pressed.
     public var hapticImpactStyle: HapticImpactStyle
 
-    /// Tracks whether the button is currently pressed.
-    @State private var isPressed: Bool
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    /// Initializes a new `ScaleButtonStyle` with optional scale and haptic feedback.
-    ///
-    /// - Parameters:
-    ///   - scale: The scaling factor applied when the button is pressed. Default is `0.75`.
-    ///   - hapticImpact: The haptic feedback style triggered on press. Default is `.soft`.
     public init(scale: CGFloat = 0.75, hapticImpact: HapticImpactStyle = .soft) {
         self.scale = scale
         self.hapticImpactStyle = hapticImpact
-        self.isPressed = false
     }
-    
-    /// Creates the visual representation of the button with scaling and haptic feedback.
-    ///
-    /// - Parameter configuration: Contains information about the button's state (e.g., `isPressed`).
-    /// - Returns: A `View` styled with animations and feedback.
+
     public func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .scaleEffect(isPressed ? scale : 1) // Apply scaling effect based on press state.
-            .onChange(of: configuration.isPressed) { _, newValue in
-                withAnimation(.spring) { // Smooth spring animation for scaling.
-                    self.isPressed = newValue
-                }
-                // Trigger haptic feedback when the button is pressed.
-                if newValue {
-                    Haptic.instance.impact(style: hapticImpactStyle)
-                }
+            .scaleEffect(configuration.isPressed && !reduceMotion ? scale : 1)
+            .animation(reduceMotion ? nil : .spring, value: configuration.isPressed)
+            .onChange(of: configuration.isPressed) { _, pressed in
+                if pressed { Haptic.instance.impact(style: hapticImpactStyle) }
             }
     }
 }

@@ -81,6 +81,11 @@ public struct CircularProgressView: View {
         self.symbol = symbol
         self.frame = frame
     }
+    var fraction: Double {
+        guard whole.isFinite, part.isFinite, whole > 0 else { return 0 }
+        return min(max(part / whole, 0), 1)
+    }
+
     // MARK: - Body
     /// Creates the visual layout of the circular progress indicator.
     ///
@@ -88,7 +93,7 @@ public struct CircularProgressView: View {
     /// All elements scale proportionally based on the frame size.
     public var body: some View {
         // Calculate progress as a value between 0 and 1, then invert for trim operation
-        let progress = 1 - (part / whole)
+        let progress = 1 - fraction
         
         // Scale factor for maintaining proportional appearance across different sizes
         let multiplier = frame / 44
@@ -129,5 +134,7 @@ public struct CircularProgressView: View {
                     ))
             }
         }
+        .accessibilityElement(children: .ignore)
+        .accessibilityValue(fraction.formatted(.percent))
     }
 }

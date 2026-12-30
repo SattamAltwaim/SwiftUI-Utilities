@@ -21,12 +21,12 @@ public enum NavigationStyle {
 
 // MARK: - Public Extension for Navigation Link Simplification
 
-@available(iOS 18.0, macOS 15.0, *)
+@available(iOS 17.0, macOS 14.0, *)
 public extension View {
     /// Adds a navigation link to the view with customizable navigation styles.
     ///
     /// This modifier simplifies the use of `NavigationLink` while enabling support for new navigation styles,
-    /// such as the `zoom` style introduced in iOS 18 for hero-like animations.
+    /// including zoom on iOS 18 and later. Other platforms and iOS 17 use standard navigation.
     ///
     /// - Parameters:
     ///   - destination: The view to navigate to when the link is activated.
@@ -67,7 +67,7 @@ public extension View {
 
 // MARK: - Private View Modifier for Navigation Link
 
-@available(iOS 18.0, macOS 15.0, *)
+@available(iOS 17.0, macOS 14.0, *)
 private struct NavigationLinkModifier<Destination: View>: ViewModifier {
     let destination: Destination       // The destination view for the navigation link.
     let navigationStyle: NavigationStyle // The navigation style for the link.
@@ -75,57 +75,25 @@ private struct NavigationLinkModifier<Destination: View>: ViewModifier {
     @Namespace private var matchspace  // Namespace for matching transitions (used with `.zoom`).
     
     func body(content: Content) -> some View {
-        switch navigationStyle {
-        case .zoom(let id):
-            // Creates a navigation link with a zoom transition for hero-like animations.
-            #if os(iOS)
-            NavigationLink(destination: destination.navigationTransition(.zoom(sourceID: id, in: matchspace))) {
-                AnyView(content.matchedTransitionSource(id: id, in: matchspace))
+        #if os(iOS)
+        if #available(iOS 18, *), case .zoom(let id) = navigationStyle {
+            let source = AnyHashable(id)
+            NavigationLink {
+                destination.navigationTransition(.zoom(sourceID: source, in: matchspace))
+            } label: {
+                content.matchedTransitionSource(id: source, in: matchspace)
             }
-            .buttonStyle(ScaleButtonStyle(scale: buttonScale)) // Adds a scaling effect on interaction.
-            #else
-            // Zoom transitions are not available on macOS, fall back to automatic
-            NavigationLink(destination: destination) {
-                content
-            }
-            .buttonStyle(ScaleButtonStyle(scale: buttonScale)) // Adds a scaling effect on interaction.
-            #endif
-        case .automatic:
-            // Creates a default navigation link with no custom transition.
-            NavigationLink(destination: destination) {
-                content
-            }
-            .buttonStyle(ScaleButtonStyle(scale: buttonScale)) // Adds a scaling effect on interaction.
+            .buttonStyle(ScaleButtonStyle(scale: buttonScale))
+        } else {
+            standardLink(content)
         }
+        #else
+        standardLink(content)
+        #endif
+    }
+
+    private func standardLink(_ content: Content) -> some View {
+        NavigationLink(destination: destination) { content }
+            .buttonStyle(ScaleButtonStyle(scale: buttonScale))
     }
 }
-
-// MARK: - Detailed Comments
-
-/*
- 1. `NavigationStyle`:
- - Defines the type of navigation transition.
- - Includes `zoom(id:)` for hero-like animations and `automatic` for default transitions.
- 
- 2. `navigationLink(to:style:buttonScale:)`:
- - A public extension on `View` to simplify adding navigation links.
- - Automatically applies the specified navigation style and button interaction scaling.
- 
- 3. `NavigationLinkModifier`:
- - A private `ViewModifier` that implements the logic for applying navigation links.
- - Handles both `zoom` transitions and default navigation links.
- 
- 4. Key Components:
- - **`@Namespace`**:
- - Used for matching transitions between the source and destination views during a zoom animation.
- - **`ScaleButtonStyle`**:
- - A custom button style that adds a scaling effect when the button is pressed.
- 
- 5. Example Usage:
- - Demonstrates how to add a navigation link with a zoom animation to a rectangular button.
- - Uses a `@Namespace` to enable the zoom effect between the source and destination views.
- 
- 6. Use Case:
- - This modifier eliminates boilerplate code when creating navigation links.
- - Supports advanced navigation transitions introduced in iOS 18, like the zoom transition.
- */
